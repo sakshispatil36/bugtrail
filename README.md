@@ -17,6 +17,7 @@ Small teams often track bugs in chat messages and spreadsheets, so nobody knows 
 - Comments on issues (you can delete only your own)
 - Validation on client and server, with field-level error messages
 - Every user only sees their own projects and issues (ownership checks on every route)
+- Optional assignee on every issue, shown on the board card and in the issue dialog
 
 ## Technologies
 
@@ -88,25 +89,26 @@ npm run seed
 
 ## Running the application
 
-```bash
-npm run dev
-```
-
-This starts the API on http://localhost:5050 and the React app on http://localhost:5173. Open the second link.
-
-Run the tests (uses an in-memory MongoDB, so your data is not touched; the first run downloads a MongoDB binary):
+Run the tests (the default run uses an in-memory MongoDB and downloads a MongoDB binary the first time):
 
 ```bash
 npm test
 ```
 
+If the download is slow or blocked, run the tests against a local MongoDB instead (PowerShell). They use a separate `bugtrail_test` database that is cleared before and after the run:
+
+```powershell
+$env:TEST_MONGO_URI="mongodb://127.0.0.1:27017/bugtrail_test"
+npm test
+```
+
 ## Testing
 
-16 automated API tests cover: registration, duplicate email, weak password, login, protected routes, project and issue creation, sequential issue keys, validation errors, search and filters, status updates, comments, dashboard stats, cross-user access protection, invalid ids and cascade deletion. I also tested the UI manually: sign up, log in, create a project, create and edit issues, drag between columns, filters, comments, delete flows, and an expired token.
+17 automated API tests cover: registration, duplicate email, weak password, login, protected routes, project and issue creation, sequential issue keys, validation errors, search and filters, status updates, the assignee field (saved, and rejected above 50 characters), comments, dashboard stats, cross-user access protection, invalid ids and cascade deletion. I also tested the UI manually: sign up, log in, create a project, create and edit issues, drag between columns, filters, comments, assignee, and delete flows.
 
 ## Known limitations
 
-- Projects belong to one owner; there is no team sharing or assignee field yet
+-- Projects belong to one owner; there is no team sharing (the assignee is a free-text name, not a linked user)
 - Drag and drop moves issues between columns but does not save the order inside a column
 - JWT is stored in `localStorage` (simple, but an httpOnly cookie would be safer in production)
 - No password reset or email verification
@@ -114,35 +116,35 @@ npm test
 
 ## Screenshots
 
-> Add your own screenshots here after running the app (login page, projects list, board, issue dialog).
->
-> `![Board](docs/board.png)`
+![Login](docs/login.png)
+![Projects](docs/projects.png)
+![Board](docs/board.png)
+![Issue dialog](docs/issue.png)
 
-## AI development experience: Code0
+## AI development experience
 
-> **Fill this section in with your real experience.** Write what you actually did in the Code0 VS Code extension. The examples below show the format; replace the text with your own prompts, what Code0 produced, and what you checked yourself.
-
-I used the Code0 VS Code extension as a pair programmer for understanding code, writing first drafts and debugging. I reviewed everything it produced and ran it myself before keeping it.
+The project scaffold was generated with an AI assistant (Claude). I then ran it, read the code, tested it, and made changes to it. I used the Code0 VS Code extension (OpenRouter free model, "asks first" mode) for the tasks below.
 
 ### Tasks where I used Code0
 
-1. **Understanding / designing the data model**
-   - How Code0 helped: _e.g. suggested separating Project and Issue collections and using a counter for issue numbers._
-   - What I verified: _e.g. read the Mongoose docs for `$inc`, tested two quick issue creations for unique numbers._
-   - Outcome: _e.g. `Project.issueCounter` incremented atomically._
-2. **Creating API endpoints and validation**
-   - How Code0 helped: _..._
-   - What I verified: _e.g. tried invalid input in Postman and the test suite._
-   - Outcome: _..._
-3. **Building a React component**
-   - How Code0 helped: _e.g. first draft of the Kanban board / drag and drop._
-   - What I verified: _..._
-   - Outcome: _..._
-4. **Debugging**
-   - How Code0 helped: _..._
-   - What I verified: _..._
-   - Outcome: _..._
-5. **Testing / refactoring**
-   - How Code0 helped: _..._
-   - What I verified: _..._
-   - Outcome: _..._
+1. **Understanding the authentication flow**
+   - Prompt: asked Code0 to explain authentication from the React login form to the protected Express routes.
+   - How it helped: it listed the files involved (`AuthPage.jsx`, `AuthContext.jsx`, `api.js`, `middleware/auth.js`, `authController.js`, `User.js`) and described the JWT flow.
+   - What I verified: I opened each file and checked the explanation against the code. It was accurate.
+
+2. **Planning a new feature (issue assignee)**
+   - Prompt: asked Code0 for a plan to add an optional assignee field (max 50 characters).
+   - How it helped: it read the model, validators, controller, card and modal, and wrote a step-by-step plan.
+   - What I verified: the first plan said the controller needed no change, but `assignee` was missing from the `EDITABLE` list in `issueController.js`, so the field would have been silently ignored. I asked it to revise the plan, and approved the corrected version.
+
+3. **Plan approval and branch workflow**
+   - How it helped: after I approved the plan, Code0 created the branch `code0/add-assignee-to-issue` and split the work into six tasks.
+   - What I verified: I reviewed the plan and the task list before approving, and checked that the validation rule belonged inside `issueRules`.
+
+4. **Implementation and verification**
+   - What happened: the free-model daily quota ran out before Code0 could edit files, so I made the six planned changes myself (model, validation, `EDITABLE` list, card, modal, test).
+   - What I verified: I added a test that saves an assignee and rejects one over 50 characters, ran all 17 tests, and checked create, edit, refresh and the 50-character limit in the browser. I also found the card did not show the assignee until I fixed `IssueCard.jsx`.
+
+### Other debugging (done without Code0)
+
+The test suite timed out because the in-memory MongoDB download was too slow on my connection. I added an optional `TEST_MONGO_URI` setting so tests can run against a local MongoDB test database.
