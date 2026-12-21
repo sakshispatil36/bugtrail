@@ -17,6 +17,7 @@ export default function IssueCard({ issue, onOpen, onDragStart }) {
       <h4>{issue.title}</h4>
       <div className="card-bottom">
         <span className="priority">{issue.priority}</span>
+        {issue.assignee && <span className="muted small">Assignee: {issue.assignee}</span>}
         {issue.dueDate && (
           <span className={isOverdue(issue) ? 'due overdue' : 'due'}>
             {isOverdue(issue) ? 'Overdue ' : 'Due '}

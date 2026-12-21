@@ -33,6 +33,7 @@ const issueRules = (isCreate) => {
   return [
     opt(body('title')).trim().isLength({ min: 3, max: 120 }).withMessage('Title must be 3-120 characters'),
     body('description').optional().trim().isLength({ max: 2000 }).withMessage('Description is limited to 2000 characters'),
+    body('assignee').optional().trim().isLength({ max: 50 }).withMessage('Assignee must be at most 50 characters'),
     body('status').optional().isIn(STATUSES).withMessage(`Status must be one of: ${STATUSES.join(', ')}`),
     body('priority').optional().isIn(PRIORITIES).withMessage(`Priority must be one of: ${PRIORITIES.join(', ')}`),
     body('type').optional().isIn(TYPES).withMessage(`Type must be one of: ${TYPES.join(', ')}`),

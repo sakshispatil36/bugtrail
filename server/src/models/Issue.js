@@ -19,6 +19,7 @@ const issueSchema = new mongoose.Schema(
     number: { type: Number, required: true },
     title: { type: String, required: true, trim: true, minlength: 3, maxlength: 120 },
     description: { type: String, trim: true, maxlength: 2000, default: '' },
+    assignee: { type: String, trim: true, maxlength: 50, default: '' },
     status: { type: String, enum: STATUSES, default: 'todo' },
     priority: { type: String, enum: PRIORITIES, default: 'medium' },
     type: { type: String, enum: TYPES, default: 'task' },

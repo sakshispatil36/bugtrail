@@ -11,6 +11,7 @@ export default function IssueModal({ projectId, issue, onClose, onSaved, onDelet
   const [form, setForm] = useState({
     title: issue?.title || '',
     description: issue?.description || '',
+    assignee: issue?.assignee || '',
     status: issue?.status || 'todo',
     priority: issue?.priority || 'medium',
     type: issue?.type || 'task',
@@ -123,6 +124,10 @@ export default function IssueModal({ projectId, issue, onClose, onSaved, onDelet
               <input type="date" value={form.dueDate} onChange={set('dueDate')} />
               {fields.dueDate && <span className="field-error">{fields.dueDate}</span>}
             </label>
+            <label>Assignee
+            <input value={form.assignee} onChange={set('assignee')} maxLength={50} placeholder="Who is working on this?" />
+            {fields.assignee && <span className="field-error">{fields.assignee}</span>}
+          </label>
           </div>
 
           <div className="modal-actions">

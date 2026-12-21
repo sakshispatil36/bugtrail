@@ -14,13 +14,20 @@ let issueId;
 const auth = (t = token) => ({ Authorization: `Bearer ${t}` });
 
 beforeAll(async () => {
-  mongod = await MongoMemoryServer.create();
-  await mongoose.connect(mongod.getUri());
+  if (process.env.TEST_MONGO_URI) {
+    // Use a local MongoDB (a separate test database) instead of downloading one
+    await mongoose.connect(process.env.TEST_MONGO_URI);
+    await mongoose.connection.dropDatabase();
+  } else {
+    mongod = await MongoMemoryServer.create();
+    await mongoose.connect(mongod.getUri());
+  }
 });
 
 afterAll(async () => {
+  if (process.env.TEST_MONGO_URI) await mongoose.connection.dropDatabase();
   await mongoose.disconnect();
-  await mongod.stop();
+  if (mongod) await mongod.stop();
 });
 
 describe('Auth', () => {
@@ -103,6 +110,13 @@ describe('Projects & issues', () => {
     expect(res.status).toBe(200);
     expect(res.body.issue.status).toBe('in_progress');
   });
+  test('saves an assignee and rejects one over 50 characters', async () => {
+  const ok = await request(app).patch(`/api/issues/${issueId}`).set(auth()).send({ assignee: 'Sakshi' });
+  expect(ok.status).toBe(200);
+  expect(ok.body.issue.assignee).toBe('Sakshi');
+  const bad = await request(app).patch(`/api/issues/${issueId}`).set(auth()).send({ assignee: 'x'.repeat(51) });
+  expect(bad.status).toBe(400);
+});
 
   test('adds and deletes a comment', async () => {
     const add = await request(app).post(`/api/issues/${issueId}/comments`).set(auth()).send({ text: 'Looking into it' });

@@ -5,7 +5,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const { getOwnedProject } = require('./projectController');
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-const EDITABLE = ['title', 'description', 'status', 'priority', 'type', 'labels', 'dueDate'];
+const EDITABLE = ['title', 'description', 'status', 'priority', 'type', 'labels', 'dueDate', 'assignee'];
 
 // Loads an issue and makes sure its project belongs to the current user
 async function getOwnedIssue(issueId, userId) {
